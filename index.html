@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><!-- גרסת הדגמה ללקוח – להסיר כשהאתר עולה לאוויר -->
+<title>ביוטי | איפור · בישום · טיפוח</title>
+<meta name="description" content="ביוטי – מבחר בינלאומי של איפור, בישום וטיפוח מהמותגים המובילים בעולם. סניפים בבני ברק, ירושלים וחיפה. הזמנה אונליין עם איסוף עצמי או משלוח.">
+<meta name="theme-color" content="#DF4D77">
+<link rel="icon" href="images/logo-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="announce" id="announce">איסוף עצמי מ-4 סניפים או משלוח עד הבית · מחירי ביוטי מנצחים כל מבצע</div>
+
+<header class="header" id="top">
+  <div class="wrap header-in">
+    <a href="#top" class="brand" aria-label="ביוטי – לדף הבית"><img src="images/logo-mark.svg" alt="ביוטי"></a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="#shop" data-cat="makeup">איפור</a>
+      <a href="#shop" data-cat="perfume">בישום</a>
+      <a href="#shop" data-cat="skincare">טיפוח</a>
+      <a href="#brides">כלות</a>
+      <a href="#branches">סניפים</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="searchToggle" aria-label="חיפוש">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      </button>
+      <button class="icon-btn cart-btn" id="cartOpen" aria-label="סל הקניות">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="badge" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="eyebrow-en">We brought the world to you</p>
+        <h1>מבחר בינלאומי של <span>איפור, בישום וטיפוח</span></h1>
+        <p class="lead">מהמותגים המובילים בעולם, בהתאמה אישית ומקצועית אלייך. שירות אישי ואנושי, ומחירים שמנצחים כל מבצע.</p>
+        <div class="hero-cta">
+          <a href="#shop" class="btn btn-primary">לחנות</a>
+          <a href="#categories" class="btn btn-ghost">לפי קטגוריה</a>
+        </div>
+        <ul class="hero-cities" aria-label="ערי הסניפים">
+          <li>בני ברק</li><li>ירושלים</li><li>חיפה</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <div class="arch"><img src="images/hero-world.jpg" alt="שפתון ורוד במרכז עיר של מותגי קוסמטיקה מהעולם"></div>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
+            <text direction="ltr"><textPath href="#ring" textLength="270" lengthAdjust="spacing">MAKEUP · PERFUME · SKINCARE · BEAUTY ·</textPath></text>
+          </svg>
+          <b>BEST<br>PRICE</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section" id="categories">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="kicker">איפור . בישום . טיפוח</p>
+        <h2>במה מתחילים היום?</h2>
+      </div>
+      <div class="cats">
+        <a class="cat" href="#shop" data-cat="makeup">
+          <img src="images/cat-makeup.jpg" alt="מייקאפ, מברשת וסומק" loading="lazy">
+          <span class="cat-label"><b>איפור</b><small>מייקאפ, שפתונים, צלליות וסומק</small></span>
+        </a>
+        <a class="cat" href="#shop" data-cat="perfume">
+          <img src="images/cat-perfume.jpg" alt="שורת בקבוקי בושם" loading="lazy">
+          <span class="cat-label"><b>בישום</b><small>בשמי מותגים לכל טעם</small></span>
+        </a>
+        <a class="cat" href="#shop" data-cat="skincare">
+          <img src="images/cat-skincare.jpg" alt="מדף מוצרי טיפוח" loading="lazy">
+          <span class="cat-label"><b>טיפוח</b><small>טיפוח פנים, עור וגוף</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop -->
+  <section class="section shop" id="shop">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">החנות</p>
+          <h2 id="shopTitle">כל המוצרים</h2>
+          <p class="count" id="shopCount"></p>
+        </div>
+        <label class="search" id="searchBox">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input type="search" id="search" placeholder="חיפוש מוצר או מותג…" aria-label="חיפוש מוצר או מותג">
+        </label>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="קטגוריות">
+        <button role="tab" data-tab="all" aria-selected="true">הכל</button>
+        <button role="tab" data-tab="makeup" aria-selected="false">איפור</button>
+        <button role="tab" data-tab="perfume" aria-selected="false">בישום</button>
+        <button role="tab" data-tab="skincare" aria-selected="false">טיפוח</button>
+      </div>
+      <div class="brand-chips" id="brandChips" aria-label="סינון לפי מותג"></div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="more-wrap"><button class="btn btn-ghost" id="more" hidden>הצגת עוד מוצרים</button></div>
+      <p class="empty" id="empty" hidden>לא נמצאו מוצרים. נסי חיפוש אחר, או <a href="#" id="waAsk">שאלי אותנו בוואטסאפ</a>.</p>
+    </div>
+  </section>
+
+  <!-- Brides -->
+  <section class="brides" id="brides">
+    <div class="wrap brides-in">
+      <div class="brides-img"><img src="images/bridal.jpg" alt="מטריית תחרה ומברשת איפור בין עננים ורודים" loading="lazy"></div>
+      <div class="brides-text">
+        <p class="kicker light">ייחודי לכלות</p>
+        <h2>התאמה והדרכה VIP – חינם</h2>
+        <p>המאפרות שלנו יתאימו לך, מתוך מבחר עצום של מותגי איפור וטיפוח, את מה שהכי מתאים לך, וידריכו אותך באופן אישי איך להתאפר נכון, כדי שתקבלי את התמורה המלאה לתקציב ולחלום שלך.</p>
+        <ul class="ticks">
+          <li>קורס איפור אישי והתאמה אומנותית</li>
+          <li>הטבות בקנייה מרוכזת</li>
+          <li>תיאום זמן אישי עם המאפרות שלנו</li>
+        </ul>
+        <a class="btn btn-white" id="bridesWa" href="#" target="_blank" rel="noopener">לתיאום הדרכה בוואטסאפ</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="kicker">המיתוג התחדש, כל הטוב נשאר</p>
+        <h2>למה ביוטי?</h2>
+      </div>
+      <div class="why">
+        <div class="why-item"><span class="why-ic">♡</span><h3>שירות אישי ואנושי</h3><p>יחס חם והתאמה אישית לכל לקוחה, בחנות ובוואטסאפ.</p></div>
+        <div class="why-item"><span class="why-ic">₪</span><h3>המחירים המשתלמים בארץ</h3><p>מחירי ביוטי מנצחים כל מבצע, על המותגים המובילים בעולם.</p></div>
+        <div class="why-item"><span class="why-ic">✦</span><h3>מבחר אינסופי</h3><p>אלפי מוצרים וגוונים, להתאמה מושלמת בדיוק בשבילך.</p></div>
+        <div class="why-item"><span class="why-ic">✿</span><h3>מאפרות הבית שלנו</h3><p>הדרכה מקצועית וייחודית – איך להתאפר נכון ומחמיא.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brands -->
+  <section class="brands" aria-label="המותגים שלנו">
+    <div class="marquee"><div class="marquee-track" id="brandsTrack"></div></div>
+  </section>
+
+  <!-- Branches -->
+  <section class="section" id="branches">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="kicker">בואי לבקר</p>
+        <h2>הסניפים שלנו</h2>
+      </div>
+      <div class="branches" id="branchList"></div>
+      <div class="service">
+        <span>שירות לקוחות אישי ואנושי</span>
+        <a href="#" id="servicePhone" class="service-phone"></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <img src="images/logo-he-white.svg" alt="ביוטי – איפור . בישום . טיפוח" class="footer-logo">
+    <nav class="footer-links" aria-label="קישורים">
+      <a href="#shop" data-cat="makeup">איפור</a>
+      <a href="#shop" data-cat="perfume">בישום</a>
+      <a href="#shop" data-cat="skincare">טיפוח</a>
+      <a href="#brides">כלות</a>
+      <a href="#branches">סניפים</a>
+    </nav>
+    <p class="footer-small">© <span id="year"></span> ביוטי · כל הזכויות שמורות · <a href="admin.html">כניסת מנהל</a></p>
+  </div>
+</footer>
+
+<!-- WhatsApp float -->
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="שיחה בוואטסאפ">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5l-.6-.3Z"/></svg>
+</a>
+
+<!-- Product dialog -->
+<dialog class="modal" id="productModal" aria-labelledby="pmName">
+  <form method="dialog" class="modal-close-form"><button class="modal-x" aria-label="סגירה">✕</button></form>
+  <div class="pm" id="pmBody"></div>
+</dialog>
+
+<!-- Cart drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="סל הקניות" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>סל הקניות</h2>
+    <button class="modal-x" id="cartClose" aria-label="סגירת הסל">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
