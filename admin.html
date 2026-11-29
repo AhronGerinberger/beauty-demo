@@ -58,6 +58,7 @@
         <select id="aCat" aria-label="קטגוריה">
           <option value="">כל הקטגוריות</option><option value="makeup">איפור</option><option value="perfume">בישום</option><option value="skincare">טיפוח</option>
         </select>
+        <button class="btn btn-ghost sm" id="xlOpen">ייבוא מאקסל</button>
         <button class="btn btn-primary sm" id="addProduct">+ מוצר חדש</button>
       </div>
       <div class="a-stats" id="aStats"></div>
@@ -140,11 +141,45 @@
   <datalist id="brandList"></datalist>
 </dialog>
 
+<!-- Excel import dialog -->
+<dialog class="modal a-modal xl" id="xlModal" aria-labelledby="xlTitle">
+  <div class="edit">
+    <div class="edit-head">
+      <h2 id="xlTitle">הוספת הרבה מוצרים מאקסל</h2>
+      <button type="button" class="modal-x" data-xl-close aria-label="סגירה">✕</button>
+    </div>
+    <ol class="xl-steps">
+      <li><b>מורידים קובץ דוגמה</b> – עם העמודות הנכונות ורשימת תתי הקטגוריות.
+        <div class="row-btns"><button type="button" class="btn btn-ghost sm" id="xlTemplate">הורדת קובץ דוגמה</button>
+        <button type="button" class="btn btn-ghost sm" id="xlExport">ייצוא כל המוצרים לאקסל</button></div></li>
+      <li><b>ממלאים</b> – כל שורה היא מוצר. חובה: שם, מותג, קטגוריה ותת קטגוריה. מחיר, גדלים וגוונים – לא חובה.</li>
+      <li><b>מעלים את הקובץ</b> – לפני השמירה תוצג רשימה לבדיקה.
+        <label class="xl-drop" id="xlDrop"><input type="file" id="xlFile" accept=".xlsx,.xls,.csv" hidden>
+          <span class="btn btn-primary sm">בחירת קובץ אקסל</span><span class="muted">או גוררים אותו לכאן · xlsx / csv</span>
+          <span class="xl-name" id="xlFileName"></span></label></li>
+    </ol>
+    <p class="muted">מוצר שכבר קיים באתר (אותו שם ואותו מותג) יתעדכן ולא ייווסף שוב. כך אפשר גם לעדכן מחירים להרבה מוצרים בבת אחת.</p>
+
+    <div id="xlPreview" hidden>
+      <div class="xl-summary" id="xlSummary"></div>
+      <div class="xl-table"><table>
+        <thead><tr><th>שורה</th><th>מוצר</th><th>מחיר</th><th>מצב</th></tr></thead>
+        <tbody id="xlRows"></tbody>
+      </table></div>
+      <div class="edit-foot">
+        <button type="button" class="btn btn-ghost" data-xl-close>ביטול</button>
+        <button type="button" class="btn btn-primary" id="xlApply">ייבוא</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js"></script>
 <script src="js/products.js"></script>
 <script src="js/store.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/admin-excel.js"></script>
 </body>
 </html>

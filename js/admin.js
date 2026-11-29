@@ -55,6 +55,7 @@
   $("#aCat").addEventListener("change", renderList);
   $("#aList").addEventListener("click", function (e) { var b = e.target.closest("[data-edit]"); if (b) openEdit(b.dataset.edit); });
   $("#addProduct").addEventListener("click", function () { openEdit(null); });
+  document.addEventListener("beauty:products-changed", function () { products = S.getProducts(); renderList(); });
 
   /* ---------- edit ---------- */
   function sizeRow(s) {
