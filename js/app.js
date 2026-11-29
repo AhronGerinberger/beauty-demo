@@ -5,7 +5,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var PAGE = 24;
-  var state = { products: S.getProducts(), settings: S.getSettings(), tab: "all", brand: "", q: "", cart: S.getCart(), limit: PAGE };
+  var state = { products: S.getProducts(), settings: S.getSettings(), tab: "all", group: "", sub: "", brand: "", q: "", cart: S.getCart(), limit: PAGE };
 
   /* ---------- helpers ---------- */
   function byId(id) { for (var i = 0; i < state.products.length; i++) if (state.products[i].id === id) return state.products[i]; return null; }
@@ -61,6 +61,8 @@
     var q = state.q.trim().toLowerCase();
     return state.products.filter(function (p) {
       if (state.tab !== "all" && p.category !== state.tab) return false;
+      if (state.sub && p.type !== state.sub) return false;
+      if (state.group && S.groupOf(p.category, p.type) !== state.group) return false;
       if (state.brand && p.brand !== state.brand) return false;
       if (q && (p.name + " " + p.brand + " " + (p.type || "") + " " + (S.CATEGORIES[p.category] || "")).toLowerCase().indexOf(q) === -1) return false;
       return true;
@@ -68,15 +70,44 @@
   }
   function renderChips() {
     var brands = {};
-    state.products.forEach(function (p) { if (state.tab === "all" || p.category === state.tab) brands[p.brand] = 1; });
+    state.products.forEach(function (p) {
+      if (state.tab !== "all" && p.category !== state.tab) return;
+      if (state.sub && p.type !== state.sub) return;
+      if (state.group && S.groupOf(p.category, p.type) !== state.group) return;
+      brands[p.brand] = 1;
+    });
     var list = Object.keys(brands).sort();
     if (state.brand && !brands[state.brand]) state.brand = "";
     $("#brandChips").innerHTML = '<button class="' + (state.brand ? "" : "on") + '" data-brand="">כל המותגים</button>' +
       list.map(function (b) { return '<button class="' + (state.brand === b ? "on" : "") + '" data-brand="' + esc(b) + '">' + esc(b) + "</button>"; }).join("");
   }
+  /* תתי קטגוריות: שורת קבוצות (פנים / עיניים…) ומתחתיה סוגי המוצר בקבוצה שנבחרה */
+  function countIn(cat, test) { return state.products.filter(function (p) { return p.category === cat && test(p); }).length; }
+  function isSingle(cat) { return S.groupsOf(cat).length === 1; }
+  function renderSubs() {
+    var gEl = $("#subGroups"), sEl = $("#subChips");
+    if (state.tab === "all") { gEl.hidden = sEl.hidden = true; return; }
+    var cat = state.tab;
+    var groups = S.groupsOf(cat).filter(function (g) { return countIn(cat, function (p) { return g.subs.indexOf(p.type) > -1; }); });
+    /* קטגוריה עם קבוצה אחת בלבד (בישום) – מציגים ישר את הסוגים */
+    var single = isSingle(cat);
+    if (single && groups.length && !state.group) state.group = groups[0].group;
+    gEl.hidden = single || !groups.length;
+    gEl.innerHTML = '<button class="' + (state.group ? "" : "on") + '" data-group="">כל ה' + esc(S.CATEGORIES[cat]) + "</button>" +
+      groups.map(function (g) { return '<button class="' + (state.group === g.group ? "on" : "") + '" data-group="' + esc(g.group) + '">' + esc(g.group) + "</button>"; }).join("");
+    var g = groups.filter(function (x) { return x.group === state.group; })[0];
+    var subs = g ? g.subs.map(function (t) { return { t: t, n: countIn(cat, function (p) { return p.type === t; }) }; }).filter(function (x) { return x.n; }) : [];
+    sEl.hidden = subs.length < 2;
+    sEl.innerHTML = '<button class="' + (state.sub ? "" : "on") + '" data-sub="">הכל</button>' +
+      subs.map(function (x) { return '<button class="' + (state.sub === x.t ? "on" : "") + '" data-sub="' + esc(x.t) + '">' + esc(x.t) + " <small>" + x.n + "</small></button>"; }).join("");
+  }
   function renderGrid() {
     var all = visible(), list = all.slice(0, state.limit);
-    $("#shopTitle").textContent = state.tab === "all" ? "כל המוצרים" : S.CATEGORIES[state.tab];
+    var cat = state.tab === "all" ? "" : S.CATEGORIES[state.tab];
+    var grp = state.tab !== "all" && !isSingle(state.tab) ? state.group : "";
+    var title = state.sub || grp || cat || "כל המוצרים";
+    $("#shopTitle").textContent = title;
+    $("#shopCrumb").textContent = ["החנות", cat, grp].filter(function (x) { return x && x !== title; }).join(" · ");
     $("#shopCount").textContent = all.length + " מוצרים";
     $("#more").hidden = all.length <= list.length;
     $("#more").textContent = "הצגת עוד מוצרים (" + (all.length - list.length) + ")";
@@ -93,11 +124,44 @@
     }).join("");
     $("#empty").hidden = all.length > 0;
   }
-  function setTab(tab) {
-    state.tab = tab; state.brand = ""; state.limit = PAGE;
+  function setTab(tab, group, sub) {
+    state.tab = tab; state.group = group || ""; state.sub = sub || ""; state.brand = ""; state.limit = PAGE;
     $$(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === tab)); });
-    renderChips(); renderGrid();
+    renderShop();
   }
+  function renderShop() { renderSubs(); renderChips(); renderGrid(); }
+
+  /* ---------- mega menu ---------- */
+  var CAT_IMG = { makeup: "images/cat-makeup.jpg", perfume: "images/cat-perfume.jpg", skincare: "images/cat-skincare.jpg" };
+  function renderMega() {
+    Object.keys(S.CATEGORIES).forEach(function (cat) {
+      var el = $("#mega-" + cat); if (!el) return;
+      var cols = S.groupsOf(cat).map(function (g) {
+        var subs = g.subs.filter(function (t) { return countIn(cat, function (p) { return p.type === t; }); });
+        if (!subs.length) return "";
+        return '<div class="mega-col"><a class="mega-h" href="#shop" data-go="' + cat + '" data-g="' + esc(g.group) + '">' + esc(g.group) + "</a>" +
+          subs.map(function (t) { return '<a href="#shop" data-go="' + cat + '" data-g="' + esc(g.group) + '" data-s="' + esc(t) + '">' + esc(t) + "</a>"; }).join("") + "</div>";
+      }).join("");
+      var seen = {}, brands = [];
+      state.products.forEach(function (p) { if (p.category === cat && p.brand !== "Beauty" && !seen[p.brand]) { seen[p.brand] = 1; brands.push(p.brand); } });
+      brands.sort();
+      cols += '<div class="mega-col mega-brands"><span class="mega-h">מותגים</span>' +
+        brands.map(function (b) { return '<a href="#shop" data-go="' + cat + '" data-b="' + esc(b) + '">' + esc(b) + "</a>"; }).join("") + "</div>";
+      el.innerHTML = '<div class="wrap mega-in"><div class="mega-cols">' + cols + "</div>" +
+        '<a class="mega-feat" href="#shop" data-go="' + cat + '"><img src="' + CAT_IMG[cat] + '" alt="" loading="lazy"><span>לכל מוצרי ה' + esc(S.CATEGORIES[cat]) + " ←</span></a></div>";
+    });
+  }
+  function closeMega() {
+    $$(".nav-item").forEach(function (n) { n.classList.add("shut"); });
+    if (document.activeElement && document.activeElement.closest(".nav-item")) document.activeElement.blur();
+  }
+  $$(".nav-item").forEach(function (n) { n.addEventListener("mouseleave", function () { n.classList.remove("shut"); }); });
+  $(".nav").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-go]"); if (!a) return;
+    setTab(a.dataset.go, a.dataset.g, a.dataset.s);
+    if (a.dataset.b) { state.brand = a.dataset.b; renderChips(); renderGrid(); }
+    closeMega();
+  });
 
   /* ---------- product modal ---------- */
   var pmSel = {};
@@ -117,7 +181,7 @@
         return '<button type="button" data-img="' + esc(src) + '" aria-pressed="' + (src === main) + '" aria-label="תמונה נוספת"><img src="' + esc(src) + '" alt=""></button>';
       }).join("") + "</div>" : "") + "</div><div class=\"pm-info\">" +
       '<div class="card-brand">' + esc(p.brand) + "</div><h2 id=\"pmName\">" + esc(p.name) + "</h2>" +
-      '<p class="pm-type">' + esc((p.type ? p.type + " · " : "") + S.CATEGORIES[p.category]) + "</p>" +
+      '<p class="pm-type">' + esc([S.CATEGORIES[p.category], isSingle(p.category) ? "" : S.groupOf(p.category, p.type), p.type].filter(Boolean).join(" · ")) + "</p>" +
       (p.desc ? '<p class="desc">' + esc(p.desc) + "</p>" : "");
     if (p.sizes && p.sizes.length) {
       html += '<p class="opt-label">גודל</p><div class="pills">' + p.sizes.map(function (s) {
@@ -238,6 +302,8 @@
 
   /* ---------- wiring ---------- */
   $(".tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
+  $("#subGroups").addEventListener("click", function (e) { var b = e.target.closest("button[data-group]"); if (!b) return; state.group = b.dataset.group; state.sub = ""; state.brand = ""; state.limit = PAGE; renderShop(); });
+  $("#subChips").addEventListener("click", function (e) { var b = e.target.closest("button[data-sub]"); if (!b) return; state.sub = b.dataset.sub; state.brand = ""; state.limit = PAGE; renderShop(); });
   $("#brandChips").addEventListener("click", function (e) { var b = e.target.closest("button[data-brand]"); if (!b) return; state.brand = b.dataset.brand; state.limit = PAGE; renderChips(); renderGrid(); });
   $("#search").addEventListener("input", function () { state.q = this.value; state.limit = PAGE; renderGrid(); });
   $("#more").addEventListener("click", function () { state.limit += PAGE; renderGrid(); });
@@ -251,17 +317,17 @@
       else addToCart(p.id, p.sizes && p.sizes[0] ? p.sizes[0].label : "", "", 1);
     }
   });
-  $$("[data-cat]").forEach(function (a) { a.addEventListener("click", function () { setTab(a.dataset.cat); }); });
+  $$("[data-cat]").forEach(function (a) { a.addEventListener("click", function () { setTab(a.dataset.cat); closeMega(); }); });
   $("#waAsk").addEventListener("click", function (e) { e.preventDefault(); window.open(waLink("שלום, אני מחפשת " + state.q), "_blank", "noopener"); });
   $("#year").textContent = new Date().getFullYear();
 
   /* כשהמנהל משנה מוצרים בלשונית אחרת – האתר מתעדכן מיד */
   window.addEventListener("storage", function (e) {
-    if (e.key === S.KEYS.products || e.key === null) { state.products = S.getProducts(); renderChips(); renderGrid(); renderCartCount(); }
+    if (e.key === S.KEYS.products || e.key === null) { state.products = S.getProducts(); renderMega(); renderShop(); renderCartCount(); }
     if (e.key === S.KEYS.settings || e.key === null) { state.settings = S.getSettings(); applySettings(); }
   });
 
-  applySettings(); renderBrandsMarquee(); renderBranches(); renderChips(); renderGrid(); renderCartCount();
+  applySettings(); renderBrandsMarquee(); renderBranches(); renderMega(); renderShop(); renderCartCount();
   var h = location.hash.replace("#", "");
   if (S.CATEGORIES[h]) { setTab(h); setTimeout(function () { $("#shop").scrollIntoView(); }, 50); }
 })();

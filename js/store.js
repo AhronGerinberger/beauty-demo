@@ -20,7 +20,10 @@
 
     getProducts: function () {
       var saved = read(KEY_PRODUCTS);
-      return Array.isArray(saved) ? saved : clone(window.BEAUTY_DEFAULT_PRODUCTS || []);
+      if (!Array.isArray(saved)) return clone(window.BEAUTY_DEFAULT_PRODUCTS || []);
+      var alias = window.BEAUTY_TYPE_ALIASES || {};
+      saved.forEach(function (p) { if (alias[p.type]) p.type = alias[p.type]; });
+      return saved;
     },
     saveProducts: function (list) { return write(KEY_PRODUCTS, list); },
     resetProducts: function () { try { localStorage.removeItem(KEY_PRODUCTS); } catch (e) {} },
@@ -35,6 +38,14 @@
 
     getCart: function () { return read(KEY_CART) || []; },
     saveCart: function (c) { return write(KEY_CART, c); },
+
+    /* תתי קטגוריות */
+    groupsOf: function (cat) { return (window.BEAUTY_TAXONOMY || {})[cat] || []; },
+    groupOf: function (cat, type) {
+      var g = this.groupsOf(cat);
+      for (var i = 0; i < g.length; i++) if (g[i].subs.indexOf(type) > -1) return g[i].group;
+      return "";
+    },
 
     KEYS: { products: KEY_PRODUCTS, settings: KEY_SETTINGS, cart: KEY_CART }
   };

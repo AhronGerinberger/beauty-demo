@@ -21,9 +21,9 @@
   <div class="wrap header-in">
     <a href="#top" class="brand" aria-label="ביוטי – לדף הבית"><img src="images/logo-mark.svg" alt="ביוטי"></a>
     <nav class="nav" aria-label="ניווט ראשי">
-      <a href="#shop" data-cat="makeup">איפור</a>
-      <a href="#shop" data-cat="perfume">בישום</a>
-      <a href="#shop" data-cat="skincare">טיפוח</a>
+      <div class="nav-item" data-mega="makeup"><a href="#shop" data-cat="makeup" aria-haspopup="true">איפור<i class="caret" aria-hidden="true"></i></a><div class="mega" id="mega-makeup"></div></div>
+      <div class="nav-item" data-mega="perfume"><a href="#shop" data-cat="perfume" aria-haspopup="true">בישום<i class="caret" aria-hidden="true"></i></a><div class="mega" id="mega-perfume"></div></div>
+      <div class="nav-item" data-mega="skincare"><a href="#shop" data-cat="skincare" aria-haspopup="true">טיפוח<i class="caret" aria-hidden="true"></i></a><div class="mega" id="mega-skincare"></div></div>
       <a href="#brides">כלות</a>
       <a href="#branches">סניפים</a>
     </nav>
@@ -97,7 +97,7 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="kicker">החנות</p>
+          <p class="kicker" id="shopCrumb">החנות</p>
           <h2 id="shopTitle">כל המוצרים</h2>
           <p class="count" id="shopCount"></p>
         </div>
@@ -113,6 +113,8 @@
         <button role="tab" data-tab="perfume" aria-selected="false">בישום</button>
         <button role="tab" data-tab="skincare" aria-selected="false">טיפוח</button>
       </div>
+      <div class="sub-groups" id="subGroups" aria-label="תתי קטגוריות" hidden></div>
+      <div class="sub-chips" id="subChips" aria-label="סוג מוצר" hidden></div>
       <div class="brand-chips" id="brandChips" aria-label="סינון לפי מותג"></div>
 
       <div class="grid" id="grid" aria-live="polite"></div>
@@ -180,9 +182,9 @@
   <div class="wrap footer-in">
     <img src="images/logo-he-white.svg" alt="ביוטי – איפור . בישום . טיפוח" class="footer-logo">
     <nav class="footer-links" aria-label="קישורים">
-      <a href="#shop" data-cat="makeup">איפור</a>
-      <a href="#shop" data-cat="perfume">בישום</a>
-      <a href="#shop" data-cat="skincare">טיפוח</a>
+      <div class="nav-item" data-mega="makeup"><a href="#shop" data-cat="makeup" aria-haspopup="true">איפור<i class="caret" aria-hidden="true"></i></a><div class="mega" id="mega-makeup"></div></div>
+      <div class="nav-item" data-mega="perfume"><a href="#shop" data-cat="perfume" aria-haspopup="true">בישום<i class="caret" aria-hidden="true"></i></a><div class="mega" id="mega-perfume"></div></div>
+      <div class="nav-item" data-mega="skincare"><a href="#shop" data-cat="skincare" aria-haspopup="true">טיפוח<i class="caret" aria-hidden="true"></i></a><div class="mega" id="mega-skincare"></div></div>
       <a href="#brides">כלות</a>
       <a href="#branches">סניפים</a>
     </nav>

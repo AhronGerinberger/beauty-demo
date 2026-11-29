@@ -45,7 +45,7 @@
     $("#aList").innerHTML = list.map(function (p) {
       var pr = U.fromPrice(p);
       return '<button class="a-row" data-edit="' + esc(p.id) + '"><div class="a-thumb">' + thumb(p) + '</div>' +
-        '<div><div class="nm">' + esc(p.name) + '</div><div class="sub">' + esc(p.brand) + " · " + S.CATEGORIES[p.category] +
+        '<div><div class="nm">' + esc(p.name) + '</div><div class="sub">' + esc(p.brand) + " · " + S.CATEGORIES[p.category] + (p.type ? " › " + esc(p.type) : "") +
         ((p.sizes || []).length ? " · " + p.sizes.length + " גדלים" : "") + ((p.colors || []).length ? " · " + p.colors.length + " גוונים" : "") + "</div></div>" +
         '<span class="pill' + (p.inStock ? "" : " out") + '">' + (p.inStock ? "במלאי" : "אזל") + "</span>" +
         '<span class="pr' + (pr === null ? " none" : "") + '">' + (pr === null ? "אין מחיר" : U.money(pr)) + "</span></button>";
@@ -72,13 +72,28 @@
   function setPreview() {
     $("#imgPrev").innerHTML = editImage ? '<img src="' + esc(editImage) + '" alt="">' : '<div class="ph"><div><b>אין תמונה</b></div></div>';
   }
+  /* תת קטגוריה – רשימה לפי הקטגוריה שנבחרה (מתוך js/config.js) */
+  function fillTypes(cat, current) {
+    var sel = $("#editForm").elements.type, known = false;
+    var html = S.groupsOf(cat).map(function (g) {
+      return '<optgroup label="' + esc(g.group) + '">' + g.subs.map(function (t) {
+        if (t === current) known = true;
+        return '<option' + (t === current ? " selected" : "") + ">" + esc(t) + "</option>";
+      }).join("") + "</optgroup>";
+    }).join("");
+    if (current && !known) html = '<option selected>' + esc(current) + "</option>" + html;
+    sel.innerHTML = html;
+  }
+  $("#editForm").elements.category.addEventListener("change", function () { fillTypes(this.value, ""); });
+
   function openEdit(id) {
     var f = $("#editForm");
     editing = id;
     var p = id ? products.filter(function (x) { return x.id === id; })[0] :
       { name: "", brand: "", category: $("#aCat").value || "makeup", type: "", image: "", desc: "", price: null, salePrice: null, sizes: [], colors: [], inStock: true, featured: false };
     $("#editTitle").textContent = id ? "עריכת מוצר" : "מוצר חדש";
-    ["name", "brand", "category", "type", "desc"].forEach(function (k) { f.elements[k].value = p[k] || ""; });
+    ["name", "brand", "category", "desc"].forEach(function (k) { f.elements[k].value = p[k] || ""; });
+    fillTypes(f.elements.category.value, p.type || "");
     f.elements.price.value = p.price === null || p.price === undefined ? "" : p.price;
     f.elements.salePrice.value = p.salePrice === null || p.salePrice === undefined ? "" : p.salePrice;
     f.elements.inStock.checked = !!p.inStock; f.elements.featured.checked = !!p.featured;
