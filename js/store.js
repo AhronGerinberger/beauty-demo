@@ -83,6 +83,18 @@
       if (!list.length) return null;
       return Math.min.apply(null, list);
     },
+    /* מחיר סיטונאי לפי גודל (אם הוגדר לגודל), אחרת מחיר הסיטונאי של המוצר */
+    wholesaleOf: function (p, sizeLabel) {
+      function ok(v) { return v !== null && v !== undefined && v !== "" && !isNaN(v); }
+      if (sizeLabel && p.sizes) for (var i = 0; i < p.sizes.length; i++) if (p.sizes[i].label === sizeLabel && ok(p.sizes[i].wprice)) return Number(p.sizes[i].wprice);
+      return ok(p.wholesalePrice) ? Number(p.wholesalePrice) : null;
+    },
+    wholesaleFrom: function (p) {
+      var list = [], b = BeautyUtil.wholesaleOf(p, null);
+      if (b !== null) list.push(b);
+      (p.sizes || []).forEach(function (s) { if (s.wprice !== null && s.wprice !== undefined && s.wprice !== "") list.push(Number(s.wprice)); });
+      return list.length ? Math.min.apply(null, list) : null;
+    },
     waNumber: function (local) {
       var d = String(local || "").replace(/\D/g, "");
       if (d.indexOf("972") === 0) return d;

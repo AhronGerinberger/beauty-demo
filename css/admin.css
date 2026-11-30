@@ -116,3 +116,16 @@ body.admin { background: var(--blush-2); min-height: 100dvh; }
 .xl-table tr.new td:last-child { color: #1E7B3A; font-weight: 500; }
 .xl-table b { unicode-bidi: plaintext; display: block; text-align: right; }
 @media (max-width: 560px) { .a-toolbar .btn { flex: 1; } }
+
+/* wholesale fields */
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: end; }
+.ws-box { background: #FFFBF3; border-color: #EBD9B4; }
+.r.size { grid-template-columns: 1fr 120px 120px 36px; }
+.r.size.head { font-size: .76rem; color: var(--muted); margin-bottom: 2px; }
+.a-row .pr small.w { display: block; font-size: .74rem; font-weight: 500; color: #8A6A2E; }
+.set-h { margin: 10px 0 0; font-size: 1rem; color: var(--pink-700); border-top: 1px solid var(--line); padding-top: 14px; }
+.settings textarea { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; }
+@media (max-width: 560px) {
+  .three { grid-template-columns: 1fr 1fr; }
+  .r.size { grid-template-columns: 1fr 80px 80px 36px; }
+}

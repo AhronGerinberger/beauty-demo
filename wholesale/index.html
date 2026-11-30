@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><!-- אתר לספקים בלבד – לא להופיע בגוגל -->
+<title>ביוטי סיטונאות | הזמנות לספקים ולקוחות עסקיים</title>
+<meta name="theme-color" content="#3B2231">
+<link rel="icon" href="../images/logo-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/wholesale.css">
+</head>
+<body class="ws">
+
+<div class="ws-strip">
+  <div class="wrap ws-strip-in">
+    <span class="ws-badge">B2B</span>
+    <span>אתר הזמנות לספקים ולקוחות עסקיים · מחירי סיטונאות · ללא תשלום באתר</span>
+  </div>
+</div>
+
+<header class="ws-head">
+  <div class="wrap ws-head-in">
+    <a href="index.html" class="ws-brand" aria-label="ביוטי סיטונאות">
+      <img src="../images/logo-mark.svg" alt="ביוטי">
+      <span>סיטונאות</span>
+    </a>
+    <label class="search ws-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="q" placeholder="חיפוש לפי מוצר או מותג…" aria-label="חיפוש מוצר או מותג">
+    </label>
+    <button class="ws-order-btn" id="orderOpen" aria-label="ההזמנה שלי">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l3 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7l3-4Z"/><path d="M4 7h16M9 12h6M9 16h4"/></svg>
+      <span class="lbl">ההזמנה שלי</span>
+      <b id="orderCount">0</b>
+      <span class="sum" id="orderSum"></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="ws-intro">
+    <div class="wrap ws-intro-in">
+      <div>
+        <p class="kicker">ביוטי · קטלוג סיטונאות</p>
+        <h1>הזמנת סחורה ללקוחות עסקיים</h1>
+        <p class="ws-note" id="wsNote"></p>
+      </div>
+      <ol class="ws-how">
+        <li><b>בוחרים</b> מוצרים וכמויות</li>
+        <li><b>ממלאים</b> פרטי העסק</li>
+        <li><b>מקבלים</b> טופס הזמנה מסודר ושולחים אותו אלינו</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap ws-shop">
+    <div class="ws-filters">
+      <div class="ws-tabs" role="tablist" aria-label="קטגוריות">
+        <button role="tab" data-cat="" aria-selected="true">הכל</button>
+        <button role="tab" data-cat="makeup" aria-selected="false">איפור</button>
+        <button role="tab" data-cat="perfume" aria-selected="false">בישום</button>
+        <button role="tab" data-cat="skincare" aria-selected="false">טיפוח</button>
+      </div>
+      <div class="ws-selects">
+        <select id="fSub" aria-label="תת קטגוריה"></select>
+        <select id="fBrand" aria-label="מותג"></select>
+        <label class="ws-chk"><input type="checkbox" id="fPriced"> רק מוצרים עם מחיר</label>
+      </div>
+    </div>
+    <p class="ws-count" id="count"></p>
+    <div class="ws-list" id="list" aria-live="polite"></div>
+    <div class="more-wrap"><button class="btn btn-ghost" id="more" hidden>הצגת עוד מוצרים</button></div>
+    <p class="empty" id="empty" hidden>לא נמצאו מוצרים לפי הסינון.</p>
+  </section>
+</main>
+
+<footer class="ws-foot">
+  <div class="wrap ws-foot-in">
+    <img src="../images/logo-he-white.svg" alt="ביוטי">
+    <span>שאלות על הזמנה? <a id="footPhone" href="#"></a></span>
+    <span class="muted-w">© <span id="year"></span> ביוטי · אתר הזמנות לספקים · <a href="../admin.html" class="ws-admin">כניסת מנהל</a></span>
+  </div>
+</footer>
+
+<!-- variants: quantity per size / shade -->
+<dialog class="modal ws-modal" id="varModal" aria-labelledby="varTitle">
+  <button type="button" class="modal-x" data-close-var aria-label="סגירה">✕</button>
+  <div class="ws-var" id="varBody"></div>
+</dialog>
+
+<!-- order drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer ws-drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">ההזמנה שלי</h2>
+    <button type="button" class="modal-x" id="orderClose" aria-label="סגירה">✕</button>
+  </div>
+  <div class="ws-lines" id="lines"></div>
+  <div class="ws-checkout" id="checkout"></div>
+</aside>
+
+<!-- done -->
+<dialog class="modal ws-modal ws-done" id="doneModal" aria-labelledby="doneTitle">
+  <div id="doneBody"></div>
+</dialog>
+
+<!-- printable order form (used for the PDF and for printing) -->
+<div class="order-doc-host" aria-hidden="true"><div id="orderDoc" class="order-doc"></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/products.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/wholesale.js"></script>
+</body>
+</html>
