@@ -4,7 +4,7 @@
   if (!s.siteClosed) return;
   var admin = false;
   try { admin = Number(localStorage.getItem("beauty_admin_until") || 0) > Date.now(); } catch (e) {}
-  var base = /\/wholesale\//.test(location.pathname) ? "../" : "";
+  var base = "";
   var msg = (s.closedMessage || "").trim() || "האתר סגור זמנית לעדכון מוצרים ומחירים. נחזור בקרוב!";
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var wa = String(s.whatsapp || "").replace(/\D/g, "").replace(/^0/, "972");

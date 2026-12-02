@@ -40,10 +40,9 @@
     });
     var noPrice = products.filter(function (p) { return U.fromPrice(p) === null; }).length;
     var out = products.filter(function (p) { return !p.inStock; }).length;
-    var noW = products.filter(function (p) { return !p.wholesaleHide && U.wholesaleFrom(p) === null; }).length;
     $("#aStats").innerHTML = "<span>" + products.length + " מוצרים</span>" +
       ["makeup", "perfume", "skincare"].map(function (c) { return "<span>" + S.CATEGORIES[c] + ": " + products.filter(function (p) { return p.category === c; }).length + "</span>"; }).join("") +
-      (noPrice ? '<span class="warn">' + noPrice + " בלי מחיר</span>" : "") + (out ? "<span>" + out + " אזלו</span>" : "") + (noW ? '<span class="warn">' + noW + " בלי מחיר סיטונאי</span>" : "");
+      (noPrice ? '<span class="warn">' + noPrice + " בלי מחיר</span>" : "") + (out ? "<span>" + out + " אזלו</span>" : "");
     $("#aList").innerHTML = list.map(function (p) {
       var pr = U.fromPrice(p);
       return '<button class="a-row" data-edit="' + esc(p.id) + '"><div class="a-thumb">' + thumb(p) + '</div>' +
@@ -51,7 +50,7 @@
         ((p.sizes || []).length ? " · " + p.sizes.length + " גדלים" : "") + ((p.colors || []).length ? " · " + p.colors.length + " גוונים" : "") + "</div></div>" +
         '<span class="pill' + (p.inStock ? "" : " out") + '">' + (p.inStock ? "במלאי" : "אזל") + "</span>" +
         '<span class="pr' + (pr === null ? " none" : "") + '">' + (pr === null ? "אין מחיר" : U.money(pr)) +
-        (p.wholesaleHide ? '<small class="w">לא בסיטונאות</small>' : U.wholesaleFrom(p) !== null ? '<small class="w">סיטונאי ' + U.money(U.wholesaleFrom(p)) + "</small>" : "") + "</span></button>";
+        "</span></button>";
     }).join("") || '<p class="muted">לא נמצאו מוצרים.</p>';
   }
   $("#aSearch").addEventListener("input", renderList);
@@ -64,7 +63,6 @@
   function sizeRow(s) {
     return '<div class="r size"><input class="s-label" placeholder="למשל 50 מ&quot;ל" value="' + esc(s.label || "") + '" aria-label="גודל">' +
       '<input class="s-price" type="number" min="0" step="0.01" placeholder="מחיר ₪" value="' + (s.price === null || s.price === undefined ? "" : esc(s.price)) + '" aria-label="מחיר לגודל">' +
-      '<input class="s-wprice" type="number" min="0" step="0.01" placeholder="סיטונאי ₪" value="' + (s.wprice === null || s.wprice === undefined ? "" : esc(s.wprice)) + '" aria-label="מחיר סיטונאי לגודל">' +
       '<button type="button" class="x" aria-label="הסרת גודל">✕</button></div>';
   }
   function colorRow(c) {
@@ -102,9 +100,6 @@
     f.elements.price.value = p.price === null || p.price === undefined ? "" : p.price;
     f.elements.salePrice.value = p.salePrice === null || p.salePrice === undefined ? "" : p.salePrice;
     f.elements.inStock.checked = !!p.inStock; f.elements.featured.checked = !!p.featured;
-    f.elements.wholesalePrice.value = p.wholesalePrice == null ? "" : p.wholesalePrice;
-    f.elements.wholesaleMin.value = p.wholesaleMin == null ? "" : p.wholesaleMin;
-    f.elements.wholesaleHide.checked = !!p.wholesaleHide;
     editImage = p.image || ""; f.elements.image.value = editImage.indexOf("data:") === 0 ? "" : editImage; setPreview();
     $("#sizeRows").innerHTML = (p.sizes || []).map(sizeRow).join("");
     $("#colorRows").innerHTML = (p.colors || []).map(colorRow).join("");
@@ -148,8 +143,7 @@
       type: f.elements.type.value.trim(), desc: f.elements.desc.value.trim(), image: editImage,
       price: num(f.elements.price.value), salePrice: num(f.elements.salePrice.value),
       inStock: f.elements.inStock.checked, featured: f.elements.featured.checked,
-      wholesalePrice: num(f.elements.wholesalePrice.value), wholesaleMin: num(f.elements.wholesaleMin.value), wholesaleHide: f.elements.wholesaleHide.checked,
-      sizes: $$("#sizeRows .r").map(function (r) { return { label: r.querySelector(".s-label").value.trim(), price: num(r.querySelector(".s-price").value), wprice: num(r.querySelector(".s-wprice").value) }; }).filter(function (s) { return s.label; }),
+      sizes: $$("#sizeRows .r").map(function (r) { return { label: r.querySelector(".s-label").value.trim(), price: num(r.querySelector(".s-price").value) }; }).filter(function (s) { return s.label; }),
       colors: $$("#colorRows .r").map(function (r) { return { name: r.querySelector(".c-name").value.trim(), hex: r.querySelector(".c-hex").value }; }).filter(function (c) { return c.name; })
     };
     if (editing) {
@@ -177,16 +171,16 @@
   }
   $("#siteToggle").addEventListener("click", function () {
     var closing = !settings.siteClosed;
-    if (closing && !confirm("לסגור את האתר (הקמעונאי והסיטונאי) לגולשים? תוכל/י להמשיך לעבוד כמנהל ולפתוח אותו מחדש בלחיצה.")) return;
+    if (closing && !confirm("לסגור את האתר לגולשים? תוכל/י להמשיך לעבוד כמנהל ולפתוח אותו מחדש בלחיצה.")) return;
     settings = S.getSettings(); settings.siteClosed = closing; S.saveSettings(settings); renderState();
     toast(closing ? "האתר נסגר לגולשים" : "✓ האתר נפתח מחדש לגולשים");
   });
 
   /* ---------- settings ---------- */
-  function fillSettings() { var f = $("#settingsForm"); ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "orderEmail", "wholesaleNote", "closedMessage"].forEach(function (k) { f.elements[k].value = settings[k] || ""; }); }
+  function fillSettings() { var f = $("#settingsForm"); ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "closedMessage"].forEach(function (k) { f.elements[k].value = settings[k] || ""; }); }
   $("#settingsForm").addEventListener("submit", function (e) {
     e.preventDefault(); var f = this;
-    ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "orderEmail", "wholesaleNote", "closedMessage"].forEach(function (k) { settings[k] = f.elements[k].value.trim(); });
+    ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "closedMessage"].forEach(function (k) { settings[k] = f.elements[k].value.trim(); });
     S.saveSettings(settings); toast("✓ ההגדרות נשמרו");
   });
   $("#exportBtn").addEventListener("click", function () {

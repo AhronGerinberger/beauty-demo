@@ -13,8 +13,6 @@
     { key: "type", title: "תת קטגוריה", alt: ["סוג", "סוג מוצר", "type", "subcategory"] },
     { key: "price", title: "מחיר", alt: ["price"] },
     { key: "salePrice", title: "מחיר מבצע", alt: ["מבצע", "sale", "saleprice"] },
-    { key: "wholesalePrice", title: "מחיר סיטונאי", alt: ["סיטונאי", "מחיר סיטונאות", "wholesale"] },
-    { key: "wholesaleMin", title: "מינימום סיטונאות", alt: ["מינימום", "כמות מינימום", "min"] },
     { key: "sizes", title: "גדלים", alt: ["גודל", "sizes"] },
     { key: "colors", title: "גוונים", alt: ["גוון", "צבעים", "colors"] },
     { key: "image", title: "קישור לתמונה", alt: ["תמונה", "image"] },
@@ -50,10 +48,9 @@
   function parseSizes(v, errs) {
     return parts(v).map(function (x) {
       var i = x.lastIndexOf("="), label = i > -1 ? x.slice(0, i).trim() : x, pr = i > -1 ? x.slice(i + 1).split("/") : [];
-      var price = toNum(pr[0]), wprice = toNum(pr[1]);
+      var price = toNum(pr[0]);
       if (price !== null && isNaN(price)) { errs.push("מחיר לא תקין בגודל \"" + label + "\""); price = null; }
-      if (wprice !== null && isNaN(wprice)) { errs.push("מחיר סיטונאי לא תקין בגודל \"" + label + "\""); wprice = null; }
-      return { label: label, price: price, wprice: wprice };
+      return { label: label, price: price };
     });
   }
   /* "Ruby=#9B1B30; Nude" */
@@ -94,9 +91,6 @@
       var price = toNum(r.price), sale = toNum(r.salePrice);
       if (isNaN(price)) errs.push("מחיר לא תקין");
       if (isNaN(sale)) errs.push("מחיר מבצע לא תקין");
-      var wp = toNum(r.wholesalePrice), wmin = toNum(r.wholesaleMin);
-      if (isNaN(wp)) errs.push("מחיר סיטונאי לא תקין");
-      if (isNaN(wmin) || (wmin !== null && wmin < 1)) errs.push("מינימום סיטונאות לא תקין");
       var sizes = parseSizes(r.sizes, warn), colors = parseColors(r.colors, warn);
       var k = sameKey(r);
       if (r.name && r.brand && seen[k]) errs.push("מופיע פעמיים בקובץ (שורה " + seen[k] + ")");
@@ -106,9 +100,8 @@
         data: { name: r.name, brand: r.brand, category: cat, type: type, price: isNaN(price) ? null : price, salePrice: isNaN(sale) ? null : sale,
           sizes: sizes, colors: colors, image: r.image ? String(r.image).trim() : "", desc: r.desc ? String(r.desc) : "",
           inStock: yes(r.inStock, true), featured: yes(r.featured, false),
-          wholesalePrice: isNaN(wp) ? null : wp, wholesaleMin: isNaN(wmin) ? null : wmin,
           _has: { price: r.price !== "" && r.price != null, salePrice: r.salePrice !== "" && r.salePrice != null, sizes: !!sizes.length, colors: !!colors.length,
-            image: !!r.image, desc: !!r.desc, wholesalePrice: wp !== null, wholesaleMin: wmin !== null, inStock: norm(r.inStock) !== "", featured: norm(r.featured) !== "" } }
+            image: !!r.image, desc: !!r.desc, inStock: norm(r.inStock) !== "", featured: norm(r.featured) !== "" } }
       });
     });
     renderPreview();
@@ -140,11 +133,11 @@
         var p = products.filter(function (q) { return q.id === x.match.id; })[0]; if (!p) return;
         /* בעדכון – משנים רק שדות שמולאו בקובץ, כך שתא ריק לא מוחק מידע קיים */
         p.category = d.category; p.type = d.type;
-        ["price", "salePrice", "wholesalePrice", "wholesaleMin", "sizes", "colors", "image", "desc", "inStock", "featured"].forEach(function (k) { if (has[k]) p[k] = d[k]; });
+        ["price", "salePrice", "sizes", "colors", "image", "desc", "inStock", "featured"].forEach(function (k) { if (has[k]) p[k] = d[k]; });
         updated++;
       } else {
         products.unshift({ id: "p-" + stamp + "-" + i, name: d.name, brand: d.brand, category: d.category, type: d.type, image: d.image, gallery: [],
-          desc: d.desc, price: d.price, salePrice: d.salePrice, wholesalePrice: d.wholesalePrice, wholesaleMin: d.wholesaleMin, sizes: d.sizes, colors: d.colors, inStock: d.inStock, featured: d.featured });
+          desc: d.desc, price: d.price, salePrice: d.salePrice, sizes: d.sizes, colors: d.colors, inStock: d.inStock, featured: d.featured });
         added++;
       }
     });
@@ -186,10 +179,9 @@
     var o = {};
     o["שם המוצר"] = p.name; o["מותג"] = p.brand; o["קטגוריה"] = S.CATEGORIES[p.category] || ""; o["תת קטגוריה"] = p.type || "";
     o["מחיר"] = p.price == null ? "" : p.price; o["מחיר מבצע"] = p.salePrice == null ? "" : p.salePrice;
-    o["מחיר סיטונאי"] = p.wholesalePrice == null ? "" : p.wholesalePrice; o["מינימום סיטונאות"] = p.wholesaleMin == null ? "" : p.wholesaleMin;
     o["גדלים"] = (p.sizes || []).map(function (s) {
-      var a = s.price != null && s.price !== "" ? s.price : "", b = s.wprice != null && s.wprice !== "" ? s.wprice : "";
-      return s.label + (a !== "" || b !== "" ? "=" + a + (b !== "" ? "/" + b : "") : "");
+      var a = s.price != null && s.price !== "" ? s.price : "";
+      return s.label + (a !== "" ? "=" + a : "");
     }).join("; ");
     o["גוונים"] = (p.colors || []).map(function (c) { return c.name + "=" + c.hex; }).join("; ");
     o["קישור לתמונה"] = p.image && p.image.indexOf("data:") !== 0 ? p.image : "";
@@ -200,7 +192,7 @@
     lib().then(function (X) {
       var head = COLS.map(function (c) { return c.title; });
       var ws = X.utils.json_to_sheet(products.map(rowOf), { header: head });
-      ws["!cols"] = [28, 16, 10, 18, 9, 10, 11, 12, 26, 30, 28, 30, 8, 8].map(function (w) { return { wch: w }; });
+      ws["!cols"] = [28, 16, 10, 18, 9, 10, 26, 30, 28, 30, 8, 8].map(function (w) { return { wch: w }; });
       var lists = [["קטגוריה", "קבוצה", "תת קטגוריה"]];
       Object.keys(S.CATEGORIES).forEach(function (cat) { S.groupsOf(cat).forEach(function (g) { g.subs.forEach(function (t) { lists.push([S.CATEGORIES[cat], g.group, t]); }); }); });
       var ws2 = X.utils.aoa_to_sheet(lists); ws2["!cols"] = [{ wch: 10 }, { wch: 14 }, { wch: 22 }];
@@ -208,9 +200,7 @@
         ["כל שורה בגיליון \"מוצרים\" היא מוצר אחד. חובה: שם המוצר, מותג, קטגוריה, תת קטגוריה."],
         ["קטגוריה: איפור / בישום / טיפוח. תת קטגוריה: רק מהרשימה בגיליון \"תתי קטגוריות\"."],
         ["מחיר: מספר בלבד, בלי ₪ (למשל 129). מחיר מבצע – לא חובה."],
-        ["מחיר סיטונאי: המחיר שמוצג באתר הסיטונאות. מינימום סיטונאות: כמות יחידות מינימלית להזמנה (ריק = 1)."],
         ["גדלים: מפרידים ב-; ואפשר מחיר לכל גודל עם = . לדוגמה: 30 מ\"ל=250; 50 מ\"ל=320"],
-        ["מחיר סיטונאי לגודל: אחרי המחיר לצרכן שמים / . לדוגמה: 50 מ\"ל=390/300 (390 לצרכן, 300 סיטונאי)"],
         ["גוונים: מפרידים ב-; ואפשר קוד צבע עם = . לדוגמה: Ruby=#9B1B30; Nude=#D9A38A"],
         ["במלאי: כן / לא (ריק = כן). מומלץ: כן = המוצר יופיע ראשון."],
         ["תמונה: קישור לתמונה באינטרנט. אפשר גם להשאיר ריק ולהעלות תמונה אחר כך בעריכת המוצר."],
@@ -224,8 +214,8 @@
     }, libFail);
   }
   var SAMPLE = [
-    { name: "Ultra Matte – שפתון נוזלי", brand: "MAC", category: "makeup", type: "שפתונים", price: 129, salePrice: null, wholesalePrice: 85, wholesaleMin: 6, sizes: [], colors: [{ name: "Ruby", hex: "#9B1B30" }, { name: "Nude", hex: "#C98F7C" }], image: "", desc: "", inStock: true, featured: false },
-    { name: "Good Girl – או דה פרפיום", brand: "Carolina Herrera", category: "perfume", type: "בשמים לאישה", price: null, salePrice: null, sizes: [{ label: "50 מ\"ל", price: 390, wprice: 300 }, { label: "80 מ\"ל", price: 520, wprice: 410 }], colors: [], image: "", desc: "", inStock: true, featured: true }
+    { name: "Ultra Matte – שפתון נוזלי", brand: "MAC", category: "makeup", type: "שפתונים", price: 129, salePrice: null, sizes: [], colors: [{ name: "Ruby", hex: "#9B1B30" }, { name: "Nude", hex: "#C98F7C" }], image: "", desc: "", inStock: true, featured: false },
+    { name: "Good Girl – או דה פרפיום", brand: "Carolina Herrera", category: "perfume", type: "בשמים לאישה", price: null, salePrice: null, sizes: [{ label: "50 מ\"ל", price: 390 }, { label: "80 מ\"ל", price: 520 }], colors: [], image: "", desc: "", inStock: true, featured: true }
   ];
 
   /* ---------- חיבור לממשק ---------- */
