@@ -13,7 +13,8 @@
 
   /* ---------- login ---------- */
   function isIn() { try { return sessionStorage.getItem(SESSION) === "1"; } catch (e) { return false; } }
-  function showDash() { $("#login").hidden = true; $("#dash").hidden = false; renderList(); fillSettings(); }
+  function keepAdmin() { try { localStorage.setItem("beauty_admin_until", String(Date.now() + 12 * 3600e3)); } catch (e) {} }
+  function showDash() { keepAdmin(); renderState(); $("#login").hidden = true; $("#dash").hidden = false; renderList(); fillSettings(); }
   $("#loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if ($("#pw").value === String(settings.adminPassword)) {
@@ -21,7 +22,7 @@
       showDash();
     } else { $("#loginErr").hidden = false; $("#pw").select(); }
   });
-  $("#logout").addEventListener("click", function () { try { sessionStorage.removeItem(SESSION); } catch (e) {} location.reload(); });
+  $("#logout").addEventListener("click", function () { try { sessionStorage.removeItem(SESSION); localStorage.removeItem("beauty_admin_until"); } catch (e) {} location.reload(); });
 
   /* ---------- tabs ---------- */
   $(".a-tabs").addEventListener("click", function (e) {
@@ -166,11 +167,26 @@
     $("#editModal").close(); renderList(); toast("המוצר נמחק");
   });
 
+  /* ---------- site open / closed ---------- */
+  function renderState() {
+    var c = !!settings.siteClosed, box = $("#siteState");
+    box.classList.toggle("closed", c);
+    $("#siteStateTxt").textContent = c ? "האתר סגור כרגע לגולשים – רק את/ה רואה אותו כמנהל" : "האתר פתוח לגולשים";
+    $("#siteToggle").textContent = c ? "פתיחת האתר לגולשים" : "סגירת האתר זמנית";
+    $("#siteToggle").className = "btn sm " + (c ? "btn-primary" : "btn-ghost");
+  }
+  $("#siteToggle").addEventListener("click", function () {
+    var closing = !settings.siteClosed;
+    if (closing && !confirm("לסגור את האתר (הקמעונאי והסיטונאי) לגולשים? תוכל/י להמשיך לעבוד כמנהל ולפתוח אותו מחדש בלחיצה.")) return;
+    settings = S.getSettings(); settings.siteClosed = closing; S.saveSettings(settings); renderState();
+    toast(closing ? "האתר נסגר לגולשים" : "✓ האתר נפתח מחדש לגולשים");
+  });
+
   /* ---------- settings ---------- */
-  function fillSettings() { var f = $("#settingsForm"); ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "orderEmail", "wholesaleNote"].forEach(function (k) { f.elements[k].value = settings[k] || ""; }); }
+  function fillSettings() { var f = $("#settingsForm"); ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "orderEmail", "wholesaleNote", "closedMessage"].forEach(function (k) { f.elements[k].value = settings[k] || ""; }); }
   $("#settingsForm").addEventListener("submit", function (e) {
     e.preventDefault(); var f = this;
-    ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "orderEmail", "wholesaleNote"].forEach(function (k) { settings[k] = f.elements[k].value.trim(); });
+    ["whatsapp", "phoneDisplay", "announcement", "adminPassword", "orderEmail", "wholesaleNote", "closedMessage"].forEach(function (k) { settings[k] = f.elements[k].value.trim(); });
     S.saveSettings(settings); toast("✓ ההגדרות נשמרו");
   });
   $("#exportBtn").addEventListener("click", function () {

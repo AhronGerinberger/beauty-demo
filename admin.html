@@ -46,6 +46,12 @@
       בגרסה החיה השינויים יישמרו במסד נתונים ויופיעו לכל הלקוחות.
     </div>
 
+    <div class="site-state" id="siteState">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="txt" id="siteStateTxt">האתר פתוח לגולשים</span>
+      <button class="btn btn-ghost sm" id="siteToggle" type="button">סגירת האתר זמנית</button>
+    </div>
+
     <div class="a-tabs" role="tablist">
       <button role="tab" aria-selected="true" data-view="products">מוצרים</button>
       <button role="tab" aria-selected="false" data-view="settings">הגדרות</button>
@@ -76,6 +82,7 @@
         <h3 class="set-h">אתר הסיטונאות</h3>
         <label>מייל החנות להזמנות סיטונאות <span class="muted">(מופיע בטופס ההזמנה, והלקוח יכול לשלוח אליו את ההזמנה מתוכנת המייל שלו)</span><input name="orderEmail" type="email" dir="ltr" placeholder="orders@example.com"></label>
         <label>הודעה ללקוחות הסיטונאות (מוצגת בראש האתר ובטופס ההזמנה)<textarea name="wholesaleNote" rows="3"></textarea></label>
+        <label>הודעה לגולשים כשהאתר סגור (ריק = הודעת ברירת מחדל)<textarea name="closedMessage" rows="2" placeholder="האתר סגור זמנית לעדכון מוצרים ומחירים. נחזור בקרוב!"></textarea></label>
         <button class="btn btn-primary" type="submit">שמירת הגדרות</button>
       </form>
       <div class="a-card">

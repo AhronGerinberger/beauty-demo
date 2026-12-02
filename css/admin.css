@@ -163,3 +163,11 @@ body.admin { --hair: #ECDFE5; background: #fff; min-height: 100dvh; color: var(-
   .three { grid-template-columns: 1fr 1fr; }
   .r.size { grid-template-columns: 1fr 80px 80px 36px; }
 }
+
+/* site open/closed switch */
+.site-state { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--hair); border-inline-start: 4px solid #2E9E5B; padding: 10px 16px; margin-bottom: 22px; }
+.site-state .dot { width: 10px; height: 10px; border-radius: 50%; background: #2E9E5B; flex: none; }
+.site-state .txt { font-weight: 500; flex: 1; min-width: 180px; }
+.site-state.closed { border-inline-start-color: #B3261E; background: #FFF6F5; }
+.site-state.closed .dot { background: #B3261E; }
+.site-state.closed .txt { color: #B3261E; font-weight: 700; }
